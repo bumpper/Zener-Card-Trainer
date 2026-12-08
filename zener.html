@@ -7,9 +7,9 @@
     <title>Zener Cards ESP Training - Psychic Ability & Telepathy Testing Tool</title>
     
     <!-- Enhanced Meta Tags -->
-    <meta name="Rating" content="general" />
-    <meta name="DESCRIPTION" content="Test your psychic abilities with our free online Zener Cards ESP test. Practice telepathy and extrasensory perception using the classic 5-symbol cards (circle, plus, waves, square, star) in multiple colors. Track your accuracy and develop your intuitive skills." />
-    <meta name="KEYWORDS" content="Zener cards, ESP test, psychic test, telepathy, extrasensory perception, psychic abilities, intuition test, parapsychology, Rhine cards, clairvoyance test, mind reading, psychic development" />
+    <meta name="rating" content="general" />
+    <meta name="description" content="Test your psychic abilities with our free online Zener Cards ESP test. Practice telepathy and extrasensory perception using the classic 5-symbol cards (circle, plus, waves, square, star) in multiple colors. Track your accuracy and develop your intuitive skills." />
+    <meta name="keywords" content="Zener cards, ESP test, psychic test, telepathy, extrasensory perception, psychic abilities, intuition test, parapsychology, Rhine cards, clairvoyance test, mind reading, psychic development" />
     <meta name="author" content="Radius.Center" />
     <meta name="distribution" content="Global" />
     <meta name="robots" content="FOLLOW,INDEX" />
@@ -23,11 +23,15 @@
     <meta property="og:url" content="https://radius.center/zener/zener.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Radius.Center">
+    <meta property="og:image" content="https://radius.center/zener/5-red-star.png">
+    <meta property="og:image:alt" content="Zener card showing a red star symbol">
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Free Zener Cards ESP Test">
     <meta name="twitter:description" content="Test your psychic abilities with interactive Zener Cards">
+    <meta name="twitter:image" content="https://radius.center/zener/5-red-star.png">
+    <meta name="twitter:image:alt" content="Zener card showing a red star symbol">
     
     <!-- Language and Hreflang -->
     <meta name="language" content="en">
@@ -41,6 +45,7 @@
       "name": "Zener Cards ESP Test",
       "description": "Interactive Zener Cards tool for testing psychic abilities and ESP",
       "url": "https://radius.center/zener/zener.html",
+      "image": "https://radius.center/zener/5-red-star.png",
       "applicationCategory": "Entertainment",
       "operatingSystem": "Web Browser",
       "offers": {
@@ -65,7 +70,15 @@
             text-align: center;
         }
 		.hidden-title {
-		    display: none;
+		    position: absolute;
+		    width: 1px;
+		    height: 1px;
+		    margin: -1px;
+		    padding: 0;
+		    overflow: hidden;
+		    clip: rect(0 0 0 0);
+		    white-space: nowrap;
+		    border: 0;
 		}
         #image-container {
             margin-top: 20px;
@@ -265,7 +278,7 @@
     <svg class="mode-icon moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.4 9.7A5.7 5.7 0 0 1 6.3 2.6a5.8 5.8 0 1 0 7.1 7.1z" fill="currentColor"/></svg>
 </div>
 <a href="help.html" class="help-btn" title="Help Documentation" aria-label="Help Documentation">?</a>
-<div class="hidden-title"><center><h1>Zener Cards</h1></center></p></div>
+<div class="hidden-title"><h1>Zener Cards ESP Test</h1></div>
 <center><table id="options-table" border="1" cellpadding="10" cellspacing="5">
     <tr>
         <th>Shape</th>
@@ -296,9 +309,9 @@
             <label for="curved">Curved  </label>
         </td>-->
     </tr>
-</table></center></p>
+</table></center>
 
-    <div id="counter">Correct: <span id="correct-count">0</span> / <span id="total-count">0</span> (<span id="correct-percentage">0%</span>)</div></p>
+    <div id="counter">Correct: <span id="correct-count">0</span> / <span id="total-count">0</span> (<span id="correct-percentage">0%</span>)</div>
     
     <button id="reveal-button">Reveal</button>
     <div id="image-container"></div>
