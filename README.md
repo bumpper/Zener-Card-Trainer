@@ -4,7 +4,7 @@ A free, in-browser practice tool built on the classic **Zener card** deck — th
 
 **Live app:** [radius.center/zener/zener.html](https://radius.center/zener/zener.html) · **Help & history:** [radius.center/zener/help.html](https://radius.center/zener/help.html)
 
-Current version: **1.0.0** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/zener/help.html).
+Current version: **1.0.1** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/zener/help.html).
 
 | Circle | Plus | Waves | Square | Star |
 |:---:|:---:|:---:|:---:|:---:|
@@ -106,11 +106,11 @@ Options: `--yes` / `-Yes` accept the prompts non-interactively, `--dry-run` / `-
 
 - Download or sideload: `https://radius.center/zener/zener.apk` — copy it to the phone and tap it, or `adb install zener.apk`.
 - Package: `center.radius.zener`; signing certificate SHA-256 is verified through `https://radius.center/.well-known/assetlinks.json`.
-- Rebuilt on every release: bump `VERSION`, update the version badge and README, then run the Android build (`zener-android/build-apk.sh` on the maintainer's PC), which regenerates the APK as `zener.apk` and copies it into this folder.
+- Rebuilt on every release: bump `VERSION`, update the version badge and README, then run the Android build (`zener-android/build-apk.sh`, inside this folder and gitignored), which regenerates the APK as `zener.apk` and copies it into this folder.
 
 ## iOS app
 
-`zener.ipa` is the Zener Cards web app wrapped in a `WKWebView` and built from the sibling `zener-ios/` Xcode project (`center.radius.zener`, iOS 16+). Apple tooling only runs on macOS, so the IPA is not rebuilt on Windows: run `zener-ios/build-ipa.sh` on a Mac, which reads `VERSION`, builds an unsigned IPA and copies it into this folder as `zener.ipa`. The IPA must then be signed with an Apple developer certificate (Xcode or a sideloading tool) before it can be installed on a device.
+`zener.ipa` is the Zener Cards web app wrapped in a `WKWebView` and built from the `zener-ios/` Xcode project (inside this folder, gitignored; `center.radius.zener`, iOS 16+). Apple tooling only runs on macOS, so the IPA is not rebuilt on Windows: run `zener-ios/build-ipa.sh` on a Mac, which reads `VERSION`, builds an unsigned IPA and copies it into this folder as `zener.ipa`. The IPA must then be signed with an Apple developer certificate (Xcode or a sideloading tool) before it can be installed on a device.
 
 ## Version history
 
@@ -125,6 +125,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 | Version | Date | Changes |
 | --- | --- | --- |
 | 1.0.0 | 2026-12-23 | First versioned release: help page rewritten (instructions, scoring, history, odds, tips, FAQ) and SEO added to both pages; version tracking (`VERSION`, badge, `app-version` meta); README; PWA manifest and icons; Android APK (`zener.apk`); iOS project and build script (`zener-ios/`); self-host installers (`INSTALL.sh`, `INSTALL.ps1`) |
+| 1.0.1 | 2026-12-23 | Housekeeping: `zener-android/` and `zener-ios/` moved inside the app folder and added to `.gitignore`; build scripts and docs updated for the new paths; APK rebuilt |
 
 Version 1.0.0 is the baseline — it accounts for all work done before version tracking was introduced, so there is no earlier numbered release.
 
@@ -139,6 +140,8 @@ Version 1.0.0 is the baseline — it accounts for all work done before version t
 | `manifest.json`, `icons/` | Web app manifest and Android/PWA icons (192, 512, maskable 512) |
 | `zener.apk` | Android Trusted Web Activity package of the live app |
 | `zener.ipa` | iOS WKWebView package (built from `zener-ios/` on macOS) |
+| `zener-android/` | Android build project (local only, gitignored): TWA manifest, keystore, `build-apk.sh` |
+| `zener-ios/` | iOS build project (local only, gitignored): `Zener.xcodeproj`, `build-ipa.sh` |
 | `INSTALL.sh` | Installer for macOS and Linux |
 | `INSTALL.ps1` | Installer for Windows |
 | `1-*.png` … `5-*.png` | Card images (shape prefix 1–5, one per color) |
