@@ -1,153 +1,37 @@
-# 🎴 Zener Cards ESP Test - Getting Started
+# Getting Started — Zener Cards ESP Test
 
-Welcome to the Zener Cards ESP Test application! This guide will help you get started quickly.
+Welcome to the Zener Cards ESP Test desktop project (Tauri 2).
 
-## 🚀 Quick Start (Easiest Method)
+## Quick start
 
-### For Development/Testing:
-1. **Double-click** `quick-dev.bat`
-2. Wait for the application to open
-3. Start testing your psychic abilities!
+### Development
 
-### For Production Build:
-1. **Double-click** `quick-build.bat`
-2. Wait for the build to complete (5-10 minutes)
-3. Find your installer in `src-tauri/target/release/bundle/`
+1. Install Node.js and Rust (<https://rustup.rs/>).
+2. In this folder run `npm install`.
+3. Run `npm run dev` (or double-click `quick-dev.bat`, or `./quick-dev.sh` on macOS/Linux). A window titled “Zener Cards ESP Test” opens.
 
-## 📋 What You Need
+### Production build
 
-Before running the application, make sure you have:
+- **Windows x86-64:** double-click `quick-build.bat` or run `npm run build:windows` → `src-tauri/target/release/zener.exe`; copy to `..\zener.exe`.
+- **Windows ARM64:** `npm run build:windows:arm64` → `src-tauri/target/aarch64-pc-windows-msvc/release/zener.exe`; copy to `..\zener-arm64.exe`.
+- **Linux / macOS:** run `./quick-build.sh` (auto-detects arm64) or the matching `npm run build:linux`, `build:linux:arm64`, `build:macos`, `build:macos:x64`, `build:macos:arm64`.
 
-- ✅ **Node.js** (v16 or higher) - [Download here](https://nodejs.org/)
-- ✅ **Rust** (latest stable) - [Download here](https://rustup.rs/)
+All final files are saved in the parent folder, next to `index.html`: `zener.exe`, `zener-arm64.exe`, `zener`, `zener.deb`, `zener.rpm`, `zener-arm64`, `zener-arm64.deb`, `zener-arm64.rpm` (and `zener.dmg` / `zener-arm64.dmg` once built on a Mac — no placeholder files).
 
-### First Time Setup
+## How it works
 
-If this is your first time:
+The parent folder's web app (`index.html`, `zener.html`, `help.html`, card PNGs, icons, `manifest.json`, `VERSION`, `LICENSE`) is copied into `src/` and embedded into the binary by Tauri — the desktop app runs offline and works the same as the web page.
 
-1. **Install Node.js**
-   - Download from https://nodejs.org/
-   - Run the installer
-   - Restart your computer
+## Keeping builds in sync
 
-2. **Install Rust**
-   - Download from https://rustup.rs/
-   - Run the installer
-   - Restart your computer
+After any web-app change: bump `../VERSION`, run `./scripts/sync-web.sh` (refreshes `src/` and updates all Tauri version fields), then rebuild the Windows and Linux builds (x86-64 and ARM64).
 
-3. **Run the Application**
-   - Double-click `quick-dev.bat`
-   - The first run will take 5-10 minutes (installing dependencies)
-   - Subsequent runs will be much faster!
+## What you need
 
-## 🎮 How to Use the Application
+- Node.js (with npm)
+- Rust stable + a C/C++ linker for your OS:
+  - **Windows:** Visual Studio C++ Build Tools (x64); ARM64 build needs VS “C++ ARM64 build tools” or the `cargo-xwin` fallback
+  - **macOS:** Xcode Command Line Tools
+  - **Linux:** `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `libxdo-dev`, `libssl-dev`, `build-essential`, `rpm`
 
-### Making Predictions
-
-1. **Choose a Shape** (1-5):
-   - 1 = Circle
-   - 2 = Plus
-   - 3 = Waves
-   - 4 = Square
-   - 5 = Star
-
-2. **Choose a Color**:
-   - Black, Purple, Blue, Green, Yellow, Orange, or Red
-
-3. **Click "Reveal"** to see the card
-
-4. **Click "New"** to try again
-
-### Understanding Your Score
-
-- **2 points**: Both shape AND color correct
-- **1 point**: Either shape OR color correct
-- **0 points**: Neither correct
-
-Your percentage shows your overall accuracy.
-
-## 🎨 Features
-
-- **Dark Mode**: Toggle in the top-right corner
-- **Help Button**: Click "?" for detailed instructions
-- **Real-time Stats**: Track your accuracy as you go
-- **35 Unique Cards**: 5 shapes × 7 colors
-
-## 📁 Project Structure
-
-```
-zener/
-├── quick-dev.bat          ← Double-click to start!
-├── quick-build.bat        ← Double-click to build!
-├── README.md              ← Full documentation
-├── BUILD_INSTRUCTIONS.md  ← Detailed build guide
-├── src/                   ← Web application files
-│   ├── index.html        ← Main application
-│   └── *.png             ← Card images
-└── src-tauri/            ← Tauri configuration
-```
-
-## 🔧 Manual Commands (Advanced)
-
-If you prefer using the command line:
-
-```bash
-# Install dependencies
-npm install
-
-# Run in development mode
-npm run dev
-
-# Build for production
-npm run build
-```
-
-## ❓ Troubleshooting
-
-### "Command not found" errors
-- Make sure Node.js and Rust are installed
-- Restart your terminal/command prompt
-- Restart your computer if needed
-
-### Application won't start
-- Run `npm install` first
-- Check that all prerequisites are installed
-- See BUILD_INSTRUCTIONS.md for detailed help
-
-### Build fails
-- Delete `node_modules` folder
-- Run `npm install` again
-- See BUILD_INSTRUCTIONS.md for platform-specific fixes
-
-## 📚 Additional Documentation
-
-- **README.md** - Complete project overview
-- **BUILD_INSTRUCTIONS.md** - Detailed build instructions
-- **Help Button (?)** - In-app help documentation
-
-## 🎯 Testing Your ESP
-
-### Tips for Best Results
-
-1. **Relax**: Find a quiet, comfortable space
-2. **Focus**: Clear your mind before each prediction
-3. **Trust Your Intuition**: Go with your first impression
-4. **Practice**: ESP abilities may improve with regular practice
-5. **Track Progress**: Monitor your accuracy over time
-
-### What's a Good Score?
-
-- **20%**: Random chance (expected baseline)
-- **25-30%**: Above average, possible ESP indication
-- **35%+**: Significantly above chance, strong ESP indication
-- **50%+**: Exceptional results (very rare)
-
-## 🌟 Enjoy!
-
-Have fun testing your psychic abilities! Remember, this is for entertainment and personal exploration.
-
----
-
-**Version**: 1.0.0  
-**Author**: Radius.Center  
-**License**: MIT
+Full instructions: [`README.md`](README.md). Web app help: `../help.html`.

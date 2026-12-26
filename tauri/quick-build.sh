@@ -10,22 +10,37 @@ echo "  Zener Cards ESP Test - Production Build"
 echo "=========================================="
 echo ""
 
-# Detect platform
-if [[ "$OSTYPE" == "darwin"* ]]; then
-    PLATFORM="macOS"
-    BUILD_CMD="build:mac"
-elif [[ -f /etc/fedora-release ]] || [[ -f /etc/redhat-release ]]; then
-    PLATFORM="Fedora/RHEL"
-    BUILD_CMD="build:fedora"
-elif [[ -f /etc/debian_version ]]; then
-    PLATFORM="Debian/Ubuntu"
-    BUILD_CMD="build:linux-deb"
+# Detect platform and CPU architecture
+ARCH="$(uname -m)"
+if [[ "$ARCH" == "arm64" ]] || [[ "$ARCH" == "aarch64" ]]; then
+    ARCH_LABEL="arm64"
 else
-    PLATFORM="Linux"
-    BUILD_CMD="build:linux"
+    ARCH_LABEL="x86_64"
 fi
 
-echo "Detected Platform: $PLATFORM"
+if [[ "$OSTYPE" == "darwin"* ]]; then
+    PLATFORM="macOS"
+    if [[ "$ARCH_LABEL" == "arm64" ]]; then
+        BUILD_CMD="build:macos:arm64"
+    else
+        BUILD_CMD="build:macos"
+    fi
+else
+    if [[ -f /etc/fedora-release ]] || [[ -f /etc/redhat-release ]]; then
+        PLATFORM="Fedora/RHEL"
+    elif [[ -f /etc/debian_version ]]; then
+        PLATFORM="Debian/Ubuntu"
+    else
+        PLATFORM="Linux"
+    fi
+    if [[ "$ARCH_LABEL" == "arm64" ]]; then
+        BUILD_CMD="build:linux:arm64"
+    else
+        BUILD_CMD="build:linux"
+    fi
+fi
+
+echo "Detected Platform: $PLATFORM ($ARCH_LABEL)"
 echo ""
 
 # Check if Node.js is installed
@@ -52,8 +67,18 @@ fi
 echo "✓ All prerequisites found"
 echo ""
 
+# Target directory for each build command
+BASE="src-tauri/target/release"
+if [[ "$BUILD_CMD" == "build:linux:arm64" ]]; then
+    BASE="src-tauri/target/aarch64-unknown-linux-gnu/release"
+elif [[ "$BUILD_CMD" == "build:macos:x64" ]]; then
+    BASE="src-tauri/target/x86_64-apple-darwin/release"
+elif [[ "$BUILD_CMD" == "build:macos:arm64" ]]; then
+    BASE="src-tauri/target/aarch64-apple-darwin/release"
+fi
+
 # Show build information
-echo "Building Zener Cards ESP Test for $PLATFORM..."
+echo "Building Zener Cards ESP Test for $PLATFORM ($ARCH_LABEL)..."
 echo "  Build command: npm run $BUILD_CMD"
 echo ""
 echo "This may take several minutes..."
@@ -70,25 +95,17 @@ if [ $BUILD_EXIT_CODE -eq 0 ]; then
     echo "  ✓ Build Successful!"
     echo "=========================================="
     echo ""
-    echo "Output location: src-tauri/target/release/bundle/"
+    echo "Output location: $BASE/"
     echo ""
-    
-    # Show platform-specific output
     if [[ "$PLATFORM" == "macOS" ]]; then
         echo "Built files:"
-        echo "  - DMG: src-tauri/target/release/bundle/dmg/"
-        echo "  - APP: src-tauri/target/release/bundle/macos/"
-    elif [[ "$PLATFORM" == "Fedora/RHEL" ]]; then
-        echo "Built files:"
-        echo "  - RPM: src-tauri/target/release/bundle/rpm/"
-        echo "  - AppImage: src-tauri/target/release/bundle/appimage/"
-    elif [[ "$PLATFORM" == "Debian/Ubuntu" ]]; then
-        echo "Built files:"
-        echo "  - DEB: src-tauri/target/release/bundle/deb/"
-        echo "  - AppImage: src-tauri/target/release/bundle/appimage/"
+        echo "  - DMG: $BASE/bundle/dmg/  -> copy to ../zener.dmg (x86-64) or ../zener-arm64.dmg (arm64)"
+        echo "  - APP: $BASE/bundle/macos/"
     else
         echo "Built files:"
-        echo "  - Check: src-tauri/target/release/bundle/"
+        echo "  - Binary: $BASE/zener"
+        echo "  - DEB: $BASE/bundle/deb/  -> copy into the parent folder (zener.deb / zener-arm64.deb)"
+        echo "  - RPM: $BASE/bundle/rpm/  -> copy into the parent folder (zener.rpm / zener-arm64.rpm)"
     fi
     echo ""
 else

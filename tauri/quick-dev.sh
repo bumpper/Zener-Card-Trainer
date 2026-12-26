@@ -40,8 +40,4 @@ echo "Press Ctrl+C to stop"
 echo ""
 
 # Start development mode
-if [[ "$OSTYPE" == "darwin"* ]]; then
-    npm run dev:mac
-else
-    npm run dev:linux
-fi
+npm run dev

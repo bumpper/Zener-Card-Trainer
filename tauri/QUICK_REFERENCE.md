@@ -1,396 +1,53 @@
-# Quick Reference Guide - Zener Cards ESP Test
+# Quick Reference — Zener Cards ESP Test (Tauri 2)
 
-Quick command reference for building and developing the Zener Cards ESP Test application across all platforms.
+All commands run from the `tauri/` folder unless noted. Full details: [`README.md`](README.md).
 
-## Quick Start
-
-### Windows
-```cmd
-# Development
-quick-dev.bat
-
-# Production Build
-quick-build.bat
-```
-
-### macOS/Linux
-```bash
-# Make scripts executable (first time only)
-chmod +x quick-dev.sh quick-build.sh
-
-# Development
-./quick-dev.sh
-
-# Production Build
-./quick-build.sh
-```
-
----
-
-## NPM Scripts Reference
-
-### Development Commands
+## Sync web files + version (after every app update)
 
 ```bash
-# Start development mode (auto-detects platform)
-npm run dev
-
-# Platform-specific development
-npm run dev:windows    # Windows
-npm run dev:mac        # macOS
-npm run dev:linux      # Linux
+cd tauri
+./scripts/sync-web.sh          # refreshes src/ and writes ../VERSION into all Tauri fields
 ```
 
-### Build Commands
+## Development
 
-```bash
-# Build for current platform (auto-detects)
-npm run build
-
-# Windows builds
-npm run build:windows  # MSI + NSIS installers
-
-# macOS builds
-npm run build:mac      # DMG + APP (Apple Silicon)
-npm run build:macos    # Same as build:mac
-npm run build:mac-intel # DMG + APP (Intel)
-
-# Linux builds
-npm run build:linux        # DEB + AppImage
-npm run build:linux-deb    # DEB + AppImage (Ubuntu/Debian)
-npm run build:linux-rpm    # RPM only (Fedora/RHEL)
-npm run build:fedora       # RPM + AppImage (Fedora/RHEL)
-```
-
-### Utility Commands
-
-```bash
-# Display platform information
-npm run platform:info
-
-# Clean build artifacts
-npm run clean
-
-# Clean everything (including node_modules)
-npm run clean:all
-```
-
----
-
-## Build Output Locations
-
-### Windows
-```
-src-tauri\target\release\bundle\
-├── msi\
-│   └── zener_1.0.0_x64_en-US.msi
-└── nsis\
-    └── zener_1.0.0_x64-setup.exe
-```
-
-### macOS
-```
-src-tauri/target/release/bundle/
-├── dmg/
-│   └── zener_1.0.0_aarch64.dmg
-└── macos/
-    └── zener.app
-```
-
-### Linux (Ubuntu/Debian)
-```
-src-tauri/target/release/bundle/
-├── deb/
-│   └── zener_1.0.0_amd64.deb
-└── appimage/
-    └── zener_1.0.0_amd64.AppImage
-```
-
-### Linux (Fedora/RHEL)
-```
-src-tauri/target/release/bundle/
-├── rpm/
-│   └── zener-1.0.0-1.x86_64.rpm
-└── appimage/
-    └── zener_1.0.0_amd64.AppImage
-```
-
----
-
-## Common Tasks
-
-### First Time Setup
-
-**Windows:**
-```cmd
-npm install
-quick-dev.bat
-```
-
-**macOS/Linux:**
 ```bash
 npm install
-chmod +x quick-dev.sh quick-build.sh
-./quick-dev.sh
+npm run dev                    # or quick-dev.bat / quick-dev.sh
 ```
 
-### Update Dependencies
+## Production builds
+
+| Target | Command | Artifact (under `src-tauri/target/`) | Published as (in parent folder) |
+| --- | --- | --- | --- |
+| Windows x86-64 | `npm run build:windows` | `release/zener.exe` | `zener.exe` |
+| Windows ARM64 | `npm run build:windows:arm64` | `aarch64-pc-windows-msvc/release/zener.exe` | `zener-arm64.exe` |
+| Linux x86-64 | `npm run build:linux` | `release/zener`, `release/bundle/deb/Zener_<ver>_amd64.deb`, `release/bundle/rpm/Zener-<ver>-1.x86_64.rpm` | `zener`, `zener.deb`, `zener.rpm` |
+| Linux ARM64 | `npm run build:linux:arm64` | `aarch64-unknown-linux-gnu/release/zener`, `.../bundle/deb/Zener_<ver>_arm64.deb`, `.../bundle/rpm/Zener-<ver>-1.aarch64.rpm` | `zener-arm64`, `zener-arm64.deb`, `zener-arm64.rpm` |
+| macOS Intel | `npm run build:macos:x64` | `x86_64-apple-darwin/release/bundle/dmg/Zener_<ver>_x64.dmg` | `zener.dmg` |
+| macOS ARM64 | `npm run build:macos:arm64` | `aarch64-apple-darwin/release/bundle/dmg/Zener_<ver>_aarch64.dmg` | `zener-arm64.dmg` |
+| macOS native | `npm run build:macos` | `release/bundle/dmg/Zener_<ver>_<arch>.dmg` | copy/rename as above |
+
+Helpers: `quick-build.bat` (Windows x86-64), `quick-build.sh` (macOS/Linux, detects arm64 → `:arm64` script).
+
+## Linux (VPS build container)
 
 ```bash
-# Update npm packages
-npm update
-
-# Update Rust
-rustup update
-
-# Update Tauri CLI
-npm install @tauri-apps/cli@latest
-```
-
-### Clean Build
-
-```bash
-# Clean Rust build artifacts
-npm run clean
-
-# Clean everything and reinstall
-npm run clean:all
+# inside dominos-tauri-build container, project at /work/zener/tauri
 npm install
+CARGO_BUILD_JOBS=2 npx tauri build --bundles deb,rpm
 ```
 
-### Check Platform Configuration
+ARM64 cross-build on the x86-64 container: export the sysroot env vars from `README.md` (`CC_aarch64_unknown_linux_gnu`, `CXX_aarch64_unknown_linux_gnu`, `AR_aarch64_unknown_linux_gnu`, `CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER`, `PKG_CONFIG_ALLOW_CROSS=1`, `PKG_CONFIG_SYSROOT_DIR=/opt/arm64-sysroot`, `PKG_CONFIG_LIBDIR`, `CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS`) and run `npx tauri build --target aarch64-unknown-linux-gnu --bundles deb,rpm`. Run detached with logs and `$?` written to files; shared cargo cache may print `Blocking waiting for file lock on build directory` while sibling builds finish.
 
-```bash
-npm run platform:info
-```
+## Windows ARM64 without VS ARM64 tools
 
-Output example:
-```
-=== Platform Information ===
-Platform: Windows
-Architecture: x64
-OS Release: 10.0.22621
+Set `LIB` to `%LOCALAPPDATA%\cargo-xwin\xwin\{crt\lib\aarch64;sdk\lib\um\aarch64;sdk\lib\ucrt\aarch64}` and `CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_LINKER` to `...\VC\Tools\MSVC\<version>\bin\Hostx64\x64\link.exe`, then `npm run build:windows:arm64`.
 
-Build Targets: msi, nsis
-Output Directory: src-tauri\target\release\bundle
-===========================
-```
+## Version fields synced by `sync-web.sh`
 
----
+`package.json` · `package-lock.json` · `src-tauri/Cargo.toml` · `src-tauri/Cargo.lock` · `src-tauri/tauri.conf.json` (source: `../VERSION`, currently 1.1.0).
 
-## Installation Commands
+## Requirements
 
-### Windows
-```cmd
-# MSI installer (double-click or)
-msiexec /i zener_1.0.0_x64_en-US.msi
-
-# NSIS installer (double-click)
-zener_1.0.0_x64-setup.exe
-```
-
-### macOS
-```bash
-# Mount DMG and drag to Applications
-open zener_1.0.0_aarch64.dmg
-
-# Or install via command line
-hdiutil attach zener_1.0.0_aarch64.dmg
-cp -R /Volumes/zener/zener.app /Applications/
-hdiutil detach /Volumes/zener
-```
-
-### Linux (Ubuntu/Debian)
-```bash
-# Install DEB package
-sudo dpkg -i zener_1.0.0_amd64.deb
-
-# Or using apt
-sudo apt install ./zener_1.0.0_amd64.deb
-
-# Run AppImage (no installation needed)
-chmod +x zener_1.0.0_amd64.AppImage
-./zener_1.0.0_amd64.AppImage
-```
-
-### Linux (Fedora/RHEL)
-```bash
-# Install RPM package
-sudo dnf install zener-1.0.0-1.x86_64.rpm
-
-# Or using rpm
-sudo rpm -i zener-1.0.0-1.x86_64.rpm
-
-# Run AppImage (no installation needed)
-chmod +x zener_1.0.0_amd64.AppImage
-./zener_1.0.0_amd64.AppImage
-```
-
----
-
-## Troubleshooting Quick Fixes
-
-### "command not found: node"
-```bash
-# Install Node.js from https://nodejs.org/
-# Then restart terminal
-```
-
-### "command not found: cargo"
-```bash
-# Install Rust from https://rustup.rs/
-# Then restart terminal or run:
-source $HOME/.cargo/env  # macOS/Linux
-```
-
-### "WebView2 not found" (Windows)
-```
-Download from: https://developer.microsoft.com/microsoft-edge/webview2/
-```
-
-### Build fails with missing dependencies (Linux)
-
-**Ubuntu/Debian:**
-```bash
-sudo apt install libwebkit2gtk-4.1-dev build-essential
-```
-
-**Fedora:**
-```bash
-sudo dnf install webkit2gtk4.1-devel gcc
-```
-
-### "Permission denied" on scripts (macOS/Linux)
-```bash
-chmod +x quick-dev.sh quick-build.sh
-```
-
-### Port already in use
-```bash
-# Kill the process using the port
-# Windows:
-netstat -ano | findstr :PORT
-taskkill /PID <PID> /F
-
-# macOS/Linux:
-lsof -ti:PORT | xargs kill -9
-```
-
-### npm install fails
-```bash
-# Delete and reinstall
-rm -rf node_modules package-lock.json  # macOS/Linux
-# or
-rmdir /s /q node_modules & del package-lock.json  # Windows
-
-npm install
-```
-
----
-
-## Development Workflow
-
-### Typical Development Session
-
-1. **Start development mode:**
-   ```bash
-   npm run dev
-   ```
-
-2. **Make changes to source files**
-   - Edit files in `src/` directory
-   - Changes auto-reload in dev window
-
-3. **Test changes**
-   - Application reloads automatically
-   - Check console for errors
-
-4. **Build for testing:**
-   ```bash
-   npm run build
-   ```
-
-5. **Test installer:**
-   - Install from `src-tauri/target/release/bundle/`
-   - Verify functionality
-
-### Before Release
-
-1. **Update version** in `package.json` and `src-tauri/tauri.conf.json`
-2. **Clean build:**
-   ```bash
-   npm run clean
-   ```
-3. **Build for all target platforms**
-4. **Test installers on clean systems**
-5. **Create release notes**
-
----
-
-## File Structure
-
-```
-zener/tauri/
-├── src/                          # Frontend source files
-│   ├── index.html               # Main HTML
-│   └── *.png                    # Zener card images
-├── src-tauri/                   # Tauri backend
-│   ├── src/
-│   │   ├── main.rs             # Rust main file
-│   │   └── lib.rs              # Rust library
-│   ├── tauri.conf.json         # Tauri configuration
-│   ├── Cargo.toml              # Rust dependencies
-│   └── icons/                  # App icons
-├── scripts/
-│   └── platform-utils.js       # Platform detection
-├── package.json                # NPM configuration
-├── quick-dev.bat               # Windows dev script
-├── quick-build.bat             # Windows build script
-├── quick-dev.sh                # Unix dev script
-├── quick-build.sh              # Unix build script
-└── *.md                        # Documentation
-```
-
----
-
-## Environment Variables
-
-### Useful Tauri Environment Variables
-
-```bash
-# Enable debug logging
-export RUST_LOG=debug
-
-# Disable auto-reload in dev mode
-export TAURI_SKIP_DEVSERVER_CHECK=true
-
-# Custom dev server port
-export TAURI_DEV_SERVER_PORT=3000
-```
-
----
-
-## Additional Resources
-
-- **Full Build Guide:** [BUILD_INSTRUCTIONS_CROSS_PLATFORM.md](BUILD_INSTRUCTIONS_CROSS_PLATFORM.md)
-- **Setup Guide:** [PLATFORM_SETUP.md](PLATFORM_SETUP.md)
-- **Implementation Details:** [CROSS_PLATFORM_SUMMARY.md](CROSS_PLATFORM_SUMMARY.md)
-- **Tauri Docs:** https://tauri.app/
-- **Rust Docs:** https://doc.rust-lang.org/
-
----
-
-## Quick Command Cheat Sheet
-
-| Task | Windows | macOS/Linux |
-|------|---------|-------------|
-| Dev Mode | `quick-dev.bat` | `./quick-dev.sh` |
-| Build | `quick-build.bat` | `./quick-build.sh` |
-| Platform Info | `npm run platform:info` | `npm run platform:info` |
-| Clean | `npm run clean` | `npm run clean` |
-| Install Deps | `npm install` | `npm install` |
-| Update Rust | `rustup update` | `rustup update` |
-
----
-
-**Pro Tip:** Bookmark this page for quick access to common commands!
+Node.js, Rust (stable), and per-OS prerequisites from `PLATFORM_SETUP.md`: Windows VS C++ Build Tools, macOS Xcode Command Line Tools, Linux `libwebkit2gtk-4.1-dev` + `libgtk-3-dev` + `libayatana-appindicator3-dev` + `librsvg2-dev` + `libxdo-dev` + `libssl-dev` + `build-essential` + `rpm`.

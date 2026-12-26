@@ -4,7 +4,7 @@ A free, in-browser practice tool built on the classic **Zener card** deck — th
 
 **Live app:** [radius.center/zener/zener.html](https://radius.center/zener/zener.html) · **Help & history:** [radius.center/zener/help.html](https://radius.center/zener/help.html)
 
-Current version: **1.0.1** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/zener/help.html).
+Current version: **1.1.0** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/zener/help.html).
 
 | Circle | Plus | Waves | Square | Star |
 |:---:|:---:|:---:|:---:|:---:|
@@ -21,6 +21,7 @@ Current version: **1.0.1** — see [Version history](#version-history) and the [
 - **No account, no tracking** — everything runs locally in the browser; nothing is sent to a server
 - **Android app** — `zener.apk` packages the live site as a Trusted Web Activity (see [Android app](#android-app))
 - **iOS app** — `zener-ios/` holds a WKWebView Xcode project that builds `zener.ipa` on a Mac (see [iOS app](#ios-app))
+- **Desktop app** — the `tauri/` folder builds a Tauri 2 native app for Windows (standalone `zener.exe` / `zener-arm64.exe`), Linux (`zener`, `zener.deb`, `zener.rpm` and ARM64 equivalents) and macOS, with the web files embedded so it runs offline (see [Desktop app](#desktop-app))
 - **Self-host installer** — `INSTALL.sh` (macOS/Linux) and `INSTALL.ps1` (Windows) fetch the latest version from GitHub into a local web server
 
 ## How to use it
@@ -112,6 +113,39 @@ Options: `--yes` / `-Yes` accept the prompts non-interactively, `--dry-run` / `-
 
 `zener.ipa` is the Zener Cards web app wrapped in a `WKWebView` and built from the `zener-ios/` Xcode project (inside this folder, gitignored; `center.radius.zener`, iOS 16+). Apple tooling only runs on macOS, so the IPA is not rebuilt on Windows: run `zener-ios/build-ipa.sh` on a Mac, which reads `VERSION`, builds an unsigned IPA and copies it into this folder as `zener.ipa`. The IPA must then be signed with an Apple developer certificate (Xcode or a sideloading tool) before it can be installed on a device.
 
+## Desktop app
+
+The `tauri/` folder contains a [Tauri 2](https://tauri.app/) desktop wrapper (Tauri CLI 2.13.1, the latest stable) for Zener Cards. The web app is plain HTML, CSS and JavaScript with no server dependency, so the current web files are embedded into the binary (`tauri/src/` is a refreshed copy of this folder's runtime files, synced with `tauri/scripts/sync-web.sh`). The desktop app runs offline and works the same as the web page. Its version fields stay in sync with `VERSION` (currently 1.1.0).
+
+Builds are saved in this folder, the same directory as `index.html`, and are versioned with the app:
+
+| File | Platform | Use |
+| --- | --- | --- |
+| `zener.exe` | Windows x86-64 | Standalone executable — double-click to run (no installer or extra DLLs needed; uses the WebView2 runtime built into Windows 10/11) |
+| `zener-arm64.exe` | Windows ARM64 | Standalone executable for Windows on Arm — same app, no installer needed |
+| `zener.deb` | Debian / Ubuntu x86-64 | `sudo apt install ./zener.deb` |
+| `zener.rpm` | Fedora / RHEL x86-64 | `sudo dnf install ./zener.rpm` |
+| `zener` | Linux x86-64 | Standalone executable: `chmod +x zener && ./zener` (expects `libwebkit2gtk-4.1` installed) |
+| `zener-arm64.deb` | Debian / Ubuntu ARM64 | `sudo apt install ./zener-arm64.deb` |
+| `zener-arm64.rpm` | Fedora / RHEL ARM64 | `sudo dnf install ./zener-arm64.rpm` |
+| `zener-arm64` | Linux ARM64 (aarch64) | Standalone executable: `chmod +x zener-arm64 && ./zener-arm64` (expects `libwebkit2gtk-4.1` installed) |
+
+The `.deb` and `.rpm` packages pull in the WebKitGTK 4.1 web view they need.
+
+macOS builds are not published yet — they are made on a Mac and saved directly as `zener.dmg` (Intel) and `zener-arm64.dmg` (Apple Silicon). No placeholder file is created in this folder while they are pending.
+
+Tauri compiles for one OS and architecture at a time, so each build needs its own run (the same `tauri/` project builds for all platforms):
+
+- **Windows (x86-64):** `cd tauri && npm install && npm run build:windows` — produces the standalone `zener.exe` in `tauri/src-tauri/target/release/`; copy it to this folder.
+- **Windows (ARM64):** install the “C++ ARM64 build tools” component in Visual Studio Installer, then `rustup target add aarch64-pc-windows-msvc`, `cd tauri && npm install && npm run build:windows:arm64` — produces `zener.exe` in `tauri/src-tauri/target/aarch64-pc-windows-msvc/release/`; copy it here as `zener-arm64.exe`. If the Visual Studio ARM64 tools are unavailable, [`tauri/README.md`](tauri/README.md) documents building with the x64 MSVC linker plus ARM64 CRT/SDK libraries from `cargo-xwin`.
+- **Linux (x86-64):** install the Tauri prerequisites (`libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `libxdo-dev`, `libssl-dev`, `build-essential`, `rpm`) plus Rust and Node.js, then run `cd tauri && npm install && npm run build:linux` — produces `.deb`, `.rpm` and the raw binary.
+- **Linux (ARM64):** on a native ARM64 Linux host, install the same prerequisites as x86-64, run `rustup target add aarch64-unknown-linux-gnu`, then `cd tauri && npm install && npm run build:linux:arm64`. To cross-compile from Ubuntu 24.04 x86-64, install `gcc-aarch64-linux-gnu` and `g++-aarch64-linux-gnu`, prepare an isolated ARM64 sysroot under `/opt/arm64-sysroot` (ARM64 libraries downloaded and extracted there; never `apt-get install ...:arm64` system-wide, as that replaces amd64 development packages and can break the host), then run `npm run build:linux:arm64` with the sysroot compiler wrappers and pkg-config environment documented in [`tauri/README.md`](tauri/README.md). Outputs under `tauri/src-tauri/target/aarch64-unknown-linux-gnu/release/`: `zener`, `bundle/deb/Zener_<version>_arm64.deb`, `bundle/rpm/Zener-<version>-1.aarch64.rpm`; copy them here as `zener-arm64`, `zener-arm64.deb`, `zener-arm64.rpm`.
+- **macOS:** on a Mac, `cd tauri && rustup target add x86_64-apple-darwin aarch64-apple-darwin && npm install`, then `npm run build:macos:x64` (Intel → save as `zener.dmg`), `npm run build:macos:arm64` (Apple Silicon → save as `zener-arm64.dmg`), or `npm run build:macos` for the Mac's native architecture. Each produces `.app` and `.dmg` under `tauri/src-tauri/target/<target>/release/bundle/` (or `target/release/bundle/` for the native `build:macos` script).
+
+Build output goes to `tauri/src-tauri/target/<target>/release/bundle/` and the raw binary to `tauri/src-tauri/target/<target>/release/` (without `--target`, `target/release/`). Tauri names the raw binary after the Cargo package (`zener` / `zener.exe`) and its packages `Zener_…`; the copies published here are named after this folder with the platform extension, with `-arm64` appended for ARM64 builds — `zener.exe` / `zener-arm64.exe` (Windows), `zener`, `zener.deb`, `zener.rpm` (Linux x86-64), `zener-arm64`, `zener-arm64.deb`, `zener-arm64.rpm` (Linux ARM64), and `zener.dmg` / `zener-arm64.dmg` (macOS, once built). The Linux builds are produced on the Ubuntu 24.04 build container on the VPS; copy the rebuilt binaries and packages back into this folder on future updates.
+
+**Keeping desktop builds in sync:** on every web-app update, bump `VERSION`, run `tauri/scripts/sync-web.sh` to refresh `tauri/src/` and sync all Tauri version fields (`package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `src-tauri/tauri.conf.json`), then rebuild the Windows and Linux desktop builds (x86-64 and ARM64) so they stay in sync with the web app and replace the files in this folder. macOS builds remain pending until built on a Mac; do not create a placeholder file for them. See [`tauri/README.md`](tauri/README.md) for details.
+
 ## Version history
 
 Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor version, fixes and housekeeping bump the patch version. `VERSION` is the source of truth. On every update, the same number must be updated in all of these places:
@@ -121,11 +155,13 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 3. The version badge at the top of `help.html` and the `app-version` meta tags in `zener.html` and `help.html`
 4. The Android `versionName` (via `zener-android/build-apk.sh`, which reads `VERSION`)
 5. The iOS `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` (via `zener-ios/build-ipa.sh`, which reads `VERSION` — run on macOS)
+6. The desktop app: run `tauri/scripts/sync-web.sh` (refreshes `tauri/src/` and syncs `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `src-tauri/tauri.conf.json`), then rebuild the Windows and Linux builds (x86-64 and ARM64) and replace `zener.exe`, `zener-arm64.exe`, `zener`, `zener.deb`, `zener.rpm`, `zener-arm64`, `zener-arm64.deb`, `zener-arm64.rpm` in this folder (macOS builds are made on a Mac)
 
 | Version | Date | Changes |
 | --- | --- | --- |
 | 1.0.0 | 2026-12-23 | First versioned release: help page rewritten (instructions, scoring, history, odds, tips, FAQ) and SEO added to both pages; version tracking (`VERSION`, badge, `app-version` meta); README; PWA manifest and icons; Android APK (`zener.apk`); iOS project and build script (`zener-ios/`); self-host installers (`INSTALL.sh`, `INSTALL.ps1`) |
 | 1.0.1 | 2026-12-23 | Housekeeping: `zener-android/` and `zener-ios/` moved inside the app folder and added to `.gitignore`; build scripts and docs updated for the new paths; APK rebuilt |
+| 1.1.0 | 2026-12-25 | Desktop app: `tauri/` refreshed with the current web files and Tauri 2.13.1 (CLI, `tauri`, `tauri-build` 2.8.1); Tauri version fields synced to `VERSION` via `tauri/scripts/sync-web.sh`; standalone Windows `zener.exe` and `zener-arm64.exe`; Linux `zener`, `zener.deb`, `zener.rpm`, `zener-arm64`, `zener-arm64.deb`, `zener-arm64.rpm` saved in this folder; ARM64 instructions for Windows, Linux and macOS; desktop builds refreshed on every app update |
 
 Version 1.0.0 is the baseline — it accounts for all work done before version tracking was introduced, so there is no earlier numbered release.
 
@@ -142,6 +178,11 @@ Version 1.0.0 is the baseline — it accounts for all work done before version t
 | `zener.ipa` | iOS WKWebView package (built from `zener-ios/` on macOS) |
 | `zener-android/` | Android build project (local only, gitignored): TWA manifest, keystore, `build-apk.sh` |
 | `zener-ios/` | iOS build project (local only, gitignored): `Zener.xcodeproj`, `build-ipa.sh` |
+| `zener.exe`, `zener-arm64.exe` | Desktop apps for Windows x86-64 and Windows ARM64 (standalone executables) |
+| `zener`, `zener.deb`, `zener.rpm` | Desktop app for Linux x86-64 (standalone executable, Debian/Ubuntu and Fedora/RHEL packages) |
+| `zener-arm64`, `zener-arm64.deb`, `zener-arm64.rpm` | Desktop app for Linux ARM64 (standalone executable, Debian/Ubuntu and Fedora/RHEL packages) |
+| `zener.dmg`, `zener-arm64.dmg` | Desktop apps for macOS Intel / Apple Silicon — built on a Mac and added when ready |
+| `tauri/` | Tauri 2 desktop project: `src/` (refreshed web files), `src-tauri/`, `scripts/sync-web.sh`, build config |
 | `INSTALL.sh` | Installer for macOS and Linux |
 | `INSTALL.ps1` | Installer for Windows |
 | `1-*.png` … `5-*.png` | Card images (shape prefix 1–5, one per color) |

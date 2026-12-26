@@ -13,11 +13,11 @@ if errorlevel 1 (
 )
 echo.
 
-echo [2/2] Building production application...
+echo [2/2] Building standalone executable...
 echo This may take several minutes...
 echo.
 
-call npm run build
+call npm run build:windows
 
 if errorlevel 1 (
     echo.
@@ -30,8 +30,10 @@ echo.
 echo ========================================
 echo Build completed successfully!
 echo.
-echo The installer can be found in:
-echo src-tauri\target\release\bundle\
+echo The standalone executable can be found at:
+echo src-tauri\target\release\zener.exe
+echo Copy it to ..\zener.exe
+echo (ARM64: run "npm run build:windows:arm64" and copy the exe to ..\zener-arm64.exe)
 echo ========================================
 echo.
 pause
