@@ -22,6 +22,7 @@ tauri/
 │   ├── capabilities/
 │   └── icons/
 ├── scripts/sync-web.sh      # Refreshes src/ and syncs version fields from ../VERSION
+├── scripts/build-linux-vps.sh # Builds Linux x64 + ARM64 in the VPS container and gathers the files
 ├── package.json             # Version synced to ../VERSION
 ├── quick-build.sh / .bat    # One-step build helpers
 ├── quick-dev.sh / .bat      # One-step dev helpers
@@ -77,7 +78,15 @@ If the Visual Studio ARM64 build tools are not installed, the same Rust target c
 
 ### Linux (x86-64, VPS)
 
-Prerequisites on Ubuntu 24.04: `build-essential`, `curl`, `wget`, `file`, `ca-certificates`, `libssl-dev`, `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libxdo-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `rpm`, `nodejs`, `npm`, `git`, `pkg-config`, and Rust (`rustup`). Build inside the prepared Ubuntu 24.04 build container on the radius VPS (shared with the other radius.center apps' Tauri builds, mounted at `/work`):
+From the parent folder, one script syncs the web files, stages `tauri/` inside the Tauri build container on the radius VPS (`/root/zener-build/tauri`), builds both architectures against the shared warm cargo cache (`/root/scalpel-build/tauri/src-tauri/target`), and copies the exact artifacts into the app folder:
+
+```bash
+./tauri/scripts/build-linux-vps.sh
+```
+
+The build runs detached (`docker exec -d`) and the script waits for the `*-build.exit` files, so a dropped ssh connection does not kill the build. Other apps' builds share the container (2 CPUs, ~1.7 GB memory), so a build may wait on `Blocking waiting for file lock on build directory`; the shared cache keeps only the `zener` crate to compile and link. `--gather-only` skips sync/upload/launch and just waits for a running build and downloads the artifacts.
+
+Prerequisites on Ubuntu 24.04 (already present in the container): `build-essential`, `curl`, `wget`, `file`, `ca-certificates`, `libssl-dev`, `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libxdo-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `rpm`, `nodejs`, `npm`, `git`, `pkg-config`, and Rust (`rustup`). To build by hand inside the container:
 
 ```bash
 npm install

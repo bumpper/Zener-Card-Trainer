@@ -9,25 +9,25 @@
   <meta name="description" content="Simple instructions for the Zener Cards ESP practice tool, how scoring works, the history of the Zener card deck, the odds of each guess, and tips for a better session.">
   <meta name="keywords" content="how to use Zener cards, Zener card instructions, ESP test help, Zener card history, Karl Zener, J.B. Rhine, telepathy test, Zener card scoring, parapsychology">
   <meta name="robots" content="FOLLOW,INDEX">
-  <meta name="app-version" content="1.1.0">
+  <meta name="app-version" content="1.2.0">
   <link rel="manifest" href="manifest.json">
-  <link rel="canonical" href="https://radius.center/zener/help.html">
-  <link rel="alternate" hreflang="en" href="https://radius.center/zener/help.html">
+  <link rel="canonical" href="help.html">
+  <link rel="alternate" hreflang="en" href="help.html">
 
   <!-- Open Graph -->
   <meta property="og:title" content="Zener Cards Help — How to Use the ESP Test">
   <meta property="og:description" content="Four simple steps to run a Zener card session, how scoring works, the history of the deck, and the odds behind every guess.">
-  <meta property="og:url" content="https://radius.center/zener/help.html">
+  <meta property="og:url" content="help.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Radius.Center">
-  <meta property="og:image" content="https://radius.center/zener/5-red-star.png">
+  <meta property="og:image" content="5-red-star.png">
   <meta property="og:image:alt" content="Zener card showing a red star symbol">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Zener Cards Help — How to Use the ESP Test">
   <meta name="twitter:description" content="Instructions, scoring, the history of Zener cards, and the odds behind every guess.">
-  <meta name="twitter:image" content="https://radius.center/zener/5-red-star.png">
+  <meta name="twitter:image" content="5-red-star.png">
   <meta name="twitter:image:alt" content="Zener card showing a red star symbol">
 
   <!-- Structured Data -->
@@ -37,16 +37,16 @@
     "@graph": [
       {
         "@type": "WebPage",
-        "@id": "https://radius.center/zener/help.html",
-        "url": "https://radius.center/zener/help.html",
+        "@id": "help.html",
+        "url": "help.html",
         "name": "Zener Cards Help — How to Use the ESP Test & Card History",
         "description": "Simple instructions for the Zener Cards ESP practice tool, how scoring works, the history of the Zener card deck, the odds of each guess, and tips for a better session.",
         "inLanguage": "en",
-        "primaryImageOfPage": "https://radius.center/zener/5-red-star.png",
+        "primaryImageOfPage": "5-red-star.png",
         "isPartOf": {
           "@type": "WebSite",
           "name": "Radius.Center",
-          "url": "https://radius.center/"
+          "url": "../"
         }
       },
       {
@@ -96,6 +96,51 @@
       }
     ]
   }
+  </script>
+
+  <!-- Base URL: derived from the domain this file is served on, so the app
+       works unchanged wherever it is uploaded. Links on the page are relative. -->
+  <script>
+  (function () {
+      var base = new URL('./', window.location.href);
+      var page = new URL('help.html', base).href;
+      var image = new URL('5-red-star.png', base).href;
+      var site = new URL('../', base).href;
+      window.ZENER_BASE_URL = base.href;
+      window.ZENER_PAGE_URL = page;
+      function setAttr(selector, attr, value) {
+          var el = document.querySelector(selector);
+          if (el) el.setAttribute(attr, value);
+      }
+      setAttr('link[rel="canonical"]', 'href', page);
+      setAttr('link[rel="alternate"][hreflang="en"]', 'href', page);
+      setAttr('meta[property="og:url"]', 'content', page);
+      setAttr('meta[property="og:image"]', 'content', image);
+      setAttr('meta[name="twitter:image"]', 'content', image);
+      var ld = document.querySelector('script[type="application/ld+json"]');
+      if (ld) {
+          try {
+              var data = JSON.parse(ld.textContent);
+              var graph = data['@graph'];
+              if (graph && graph.length) {
+                  for (var i = 0; i < graph.length; i++) {
+                      var node = graph[i];
+                      if (!node || node['@type'] !== 'WebPage') continue;
+                      node['@id'] = page;
+                      node.url = page;
+                      if (node.primaryImageOfPage) node.primaryImageOfPage = image;
+                      if (node.isPartOf && node.isPartOf.url) node.isPartOf.url = site;
+                  }
+              } else if (data['@type'] === 'WebPage') {
+                  data['@id'] = page;
+                  data.url = page;
+                  if (data.primaryImageOfPage) data.primaryImageOfPage = image;
+                  if (data.isPartOf && data.isPartOf.url) data.isPartOf.url = site;
+              }
+              ld.textContent = JSON.stringify(data);
+          } catch (err) {}
+      }
+  })();
   </script>
   <link rel="SHORTCUT ICON" href="favicon.png">
   <style>
@@ -428,7 +473,7 @@
 
   <header class="hero">
     <p class="eyebrow">Zener Cards &middot; Help</p>
-    <p class="version">Version 1.1.0</p>
+    <p class="version">Version 1.2.0</p>
     <h1>How to use the cards, and where they come from</h1>
     <p class="tagline">This app is a practice tool for the classic Zener card test &mdash; the five-symbol deck used in early ESP experiments. Predict the next card before it appears, and the app keeps score so you can see how you are doing over time.</p>
     <div class="symbols" aria-hidden="true">

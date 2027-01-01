@@ -13,31 +13,31 @@
     <meta name="author" content="Radius.Center" />
     <meta name="distribution" content="Global" />
     <meta name="robots" content="FOLLOW,INDEX" />
-    <meta name="app-version" content="1.1.0" />
+    <meta name="app-version" content="1.2.0" />
     <link rel="manifest" href="manifest.json" />
     
     <!-- Canonical URL -->
-    <link rel="canonical" href="https://radius.center/zener/zener.html">
+    <link rel="canonical" href="zener.html">
     
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="Free Zener Cards ESP Test - Test Your Psychic Abilities">
     <meta property="og:description" content="Practice telepathy and test your psychic abilities with our interactive Zener Cards tool">
-    <meta property="og:url" content="https://radius.center/zener/zener.html">
+    <meta property="og:url" content="zener.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Radius.Center">
-    <meta property="og:image" content="https://radius.center/zener/5-red-star.png">
+    <meta property="og:image" content="5-red-star.png">
     <meta property="og:image:alt" content="Zener card showing a red star symbol">
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Free Zener Cards ESP Test">
     <meta name="twitter:description" content="Test your psychic abilities with interactive Zener Cards">
-    <meta name="twitter:image" content="https://radius.center/zener/5-red-star.png">
+    <meta name="twitter:image" content="5-red-star.png">
     <meta name="twitter:image:alt" content="Zener card showing a red star symbol">
     
     <!-- Language and Hreflang -->
     <meta name="language" content="en">
-    <link rel="alternate" hreflang="en" href="https://radius.center/zener/zener.html">
+    <link rel="alternate" hreflang="en" href="zener.html">
     
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -46,8 +46,8 @@
       "@type": "WebApplication",
       "name": "Zener Cards ESP Test",
       "description": "Interactive Zener Cards tool for testing psychic abilities and ESP",
-      "url": "https://radius.center/zener/zener.html",
-      "image": "https://radius.center/zener/5-red-star.png",
+      "url": "zener.html",
+      "image": "5-red-star.png",
       "applicationCategory": "Entertainment",
       "operatingSystem": "Web Browser",
       "offers": {
@@ -58,11 +58,43 @@
       "creator": {
         "@type": "Organization",
         "name": "Radius.Center",
-        "url": "https://radius.center"
+        "url": "../"
       },
       "keywords": ["ESP test", "psychic abilities", "telepathy", "Zener cards", "parapsychology"],
       "genre": ["Psychic Testing", "ESP", "Parapsychology"]
     }
+    </script>
+
+    <!-- Base URL: derived from the domain this file is served on, so the app
+         works unchanged wherever it is uploaded. Links on the page are relative. -->
+    <script>
+    (function () {
+        var base = new URL('./', window.location.href);
+        var page = new URL('zener.html', base).href;
+        var image = new URL('5-red-star.png', base).href;
+        var site = new URL('../', base).href;
+        window.ZENER_BASE_URL = base.href;
+        window.ZENER_PAGE_URL = page;
+        function setAttr(selector, attr, value) {
+            var el = document.querySelector(selector);
+            if (el) el.setAttribute(attr, value);
+        }
+        setAttr('link[rel="canonical"]', 'href', page);
+        setAttr('link[rel="alternate"][hreflang="en"]', 'href', page);
+        setAttr('meta[property="og:url"]', 'content', page);
+        setAttr('meta[property="og:image"]', 'content', image);
+        setAttr('meta[name="twitter:image"]', 'content', image);
+        var ld = document.querySelector('script[type="application/ld+json"]');
+        if (ld) {
+            try {
+                var data = JSON.parse(ld.textContent);
+                data.url = page;
+                data.image = image;
+                if (data.creator) data.creator.url = site;
+                ld.textContent = JSON.stringify(data);
+            } catch (err) {}
+        }
+    })();
     </script>
     
     <link rel="SHORTCUT ICON" href="favicon.png" />

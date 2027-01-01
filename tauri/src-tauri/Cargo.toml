@@ -1,6 +1,6 @@
 [package]
 name = "zener"
-version = "1.1.0"
+version = "1.2.0"
 description = "Zener Cards ESP Test - Psychic Ability & Telepathy Testing Tool"
 authors = ["Radius.Center"]
 license = "MIT"

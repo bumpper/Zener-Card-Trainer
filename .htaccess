@@ -1,0 +1,54 @@
+# Domain-portable Apache config for the Zener Cards web app.
+# Paths are relative to this folder, so the app works from any domain, subfolder
+# or port. Apache only (needs AllowOverride All); other web servers ignore it.
+
+DirectoryIndex index.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # If the whole working directory is uploaded, keep local-only projects and
+    # working files unreachable (packaging projects, Tauri workspace, saved pages).
+    RewriteRule ^(?:\.git|\.vs|zener-android|zener-ios|tauri|help_files|backup|backups|old|original)(?:/|$) - [F,NC,L]
+    RewriteRule ^(?:test\.html?|.*\.(?:bak|backup))$ - [F,NC,L]
+
+    # CORS preflight from an allowed origin: answer 204 with the CORS headers below.
+    RewriteCond %{REQUEST_METHOD} =OPTIONS
+    RewriteCond %{HTTP:Origin} "^https?://(?:www\.)?(?:allacesllc\.com|bumpper\.com|bumpper\.net|dneiderhiser\.biz|dneiderhiser\.com|dneiderhiser\.me|hiddenministries\.com|radius\.center|statesmeninvestments\.com|statesmenrealty\.com)$|^https?://store\.hiddenministries\.com$" [NC]
+    RewriteRule ^ - [R=204,L]
+</IfModule>
+
+# Never serve dotfiles (includes .htaccess, .git internals if ever present).
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Defense in depth: never serve signing material if it is ever copied here.
+<FilesMatch "(?:keystore\.jks|keystore-credentials\.txt|\.keystore|\.p12|\.pfx)$">
+    Require all denied
+</FilesMatch>
+
+# Mark requests whose Origin is one of the allowed domains (and their www
+# variants where the domain has a single dot).
+<IfModule mod_setenvif.c>
+    SetEnvIfNoCase Origin "^https?://(?:www\.)?(?:allacesllc\.com|bumpper\.com|bumpper\.net|dneiderhiser\.biz|dneiderhiser\.com|dneiderhiser\.me|hiddenministries\.com|radius\.center|statesmeninvestments\.com|statesmenrealty\.com)$|^https?://store\.hiddenministries\.com$" CORS_ALLOWED_ORIGIN=$0
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Framing policy: allow only this site and the listed domains (all schemes
+    # used by them), replacing any server-wide X-Frame-Options / CSP.
+    Header always unset X-Frame-Options
+    Header always set Content-Security-Policy "frame-ancestors 'self' https://allacesllc.com https://www.allacesllc.com http://allacesllc.com http://www.allacesllc.com https://bumpper.com https://www.bumpper.com http://bumpper.com http://www.bumpper.com https://bumpper.net https://www.bumpper.net http://bumpper.net http://www.bumpper.net https://dneiderhiser.biz https://www.dneiderhiser.biz http://dneiderhiser.biz http://www.dneiderhiser.biz https://dneiderhiser.com https://www.dneiderhiser.com http://dneiderhiser.com http://www.dneiderhiser.com https://dneiderhiser.me https://www.dneiderhiser.me http://dneiderhiser.me http://www.dneiderhiser.me https://hiddenministries.com https://www.hiddenministries.com http://hiddenministries.com http://www.hiddenministries.com https://radius.center https://www.radius.center http://radius.center http://www.radius.center https://statesmeninvestments.com https://www.statesmeninvestments.com http://statesmeninvestments.com http://www.statesmeninvestments.com https://statesmenrealty.com https://www.statesmenrealty.com http://statesmenrealty.com http://www.statesmenrealty.com https://store.hiddenministries.com http://store.hiddenministries.com;"
+
+    # CORS: echo the caller's origin only when it is one of the allowed domains.
+    Header always set Access-Control-Allow-Origin "%{CORS_ALLOWED_ORIGIN}e" env=CORS_ALLOWED_ORIGIN
+    Header always set Access-Control-Allow-Methods "GET, HEAD, OPTIONS" env=CORS_ALLOWED_ORIGIN
+    Header always set Access-Control-Allow-Headers "Range, If-None-Match, If-Modified-Since" env=CORS_ALLOWED_ORIGIN
+    Header always set Access-Control-Expose-Headers "Content-Length, Content-Range, ETag" env=CORS_ALLOWED_ORIGIN
+    Header always set Access-Control-Max-Age "86400" env=CORS_ALLOWED_ORIGIN
+    Header always merge Vary "Origin"
+
+    # Files here (scripts, art, manifest) may be used by any embedding domain.
+    Header always set Cross-Origin-Resource-Policy "cross-origin"
+</IfModule>
